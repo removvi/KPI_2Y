@@ -17,7 +17,7 @@
 * **Гітара** - конкретна гітара для продажу, викупу або trade-in.
   * *Атрибути:* `model`, `manufacture_year`.
 * **Викуп** - угода, коли школа купує вживану гітару у клієнта.
-  * *Атрибути:* `buyback_date`, `buyback_price`, `buyback_condition` (new, good, fair, poor).
+  * *Атрибути:* `buyback_date`, `buyback_price`, `buyback_condition` (good, fair, poor).
 * **Продаж** - угода, коли школа продає гітару клієнту.
   * *Атрибути:* `sale_date`, `sale_price`, `sale_condition` (new, good, fair, poor).
 
