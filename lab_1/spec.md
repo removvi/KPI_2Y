@@ -11,7 +11,7 @@
 * **Навчання** - запис учня на конкретний інструмент до викладача.
   * *Атрибути:* `start_date`, `enrollment_status` (active, completed, paused), `day_of_week`, `lesson_time`.
 * **Урок** - індивідуальне заняття тривалістю 1 година.
-  * *Атрибути:* `lesson_date`, `start_time`, `lesson_status` (scheduled, conducted, missed_by_student, canceled_by_teacher), `payment_status` (paid, unpaid, not_applicable).
+  * *Атрибути:* `lesson_date`, , `lesson_status` (scheduled, conducted, missed_by_student, canceled_by_teacher), `payment_status` (paid, unpaid, not_applicable).
 * **Клієнт** - будь-хто (учень або людина з вулиці), хто купує чи здає гітару.
   * *Атрибути:* `full_name`, `phone`.
 * **Гітара** - конкретна гітара для продажу, викупу або trade-in.
