@@ -35,7 +35,6 @@ erDiagram
     }
     Урок {
         date lesson_date
-        time start_time
         enum lesson_status "scheduled, conducted, missed_by_student, canceled_by_teacher"
         enum payment_status "paid, unpaid, not_applicable"
     }
@@ -58,3 +57,4 @@ erDiagram
         enum sale_condition "new, good, fair, poor"
     }
 ```
+
