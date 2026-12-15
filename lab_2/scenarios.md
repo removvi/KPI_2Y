@@ -15,21 +15,21 @@ Feature: Оформити trade-in
     Given викладач знайшов або зареєстрував клієнта
     And вніс стару гітару клієнта з model "Yamaha F310" і manufacture_year 2015
     And оцінив стару гітару з buyback_condition "good" і buyback_price <buyback_price>
-    When викладач вибирає з доступних у каталозі нову гітару з listed_price <listed_price>
+    When викладач вибирає з доступних у каталозі нову гітару зі станом "<catalog_condition>" і listed_price <listed_price>
     Then система показує розрахунок: buyback_price <buyback_price>, sale_price <listed_price>, різниця <difference>, "<payer>"
     When клієнт погоджується, і викладач підтверджує угоду
     Then створено Викуп старої гітари з buyback_price <buyback_price> і цим викладачем
-    And створено Продаж нової гітари з sale_price <listed_price>
-    And buyback_date дорівнює sale_date
+    And створено Продаж нової гітари з sale_price <listed_price> і sale_condition "<catalog_condition>"
+    And buyback_date і sale_date дорівнюють даті підтвердження угоди
     And Викуп і Продаж пов'язані як trade-in і належать одному клієнту
     And у нової гітари listed_price очищено, і вона зникла з каталогу
     And стара гітара не з'явилася в каталозі
 
     Examples:
-      | buyback_price | listed_price | difference | payer                  |
-      | 3000          | 5000         | 2000       | клієнт доплачує школі  |
-      | 6000          | 4000         | 2000       | школа доплачує клієнту |
-      | 4000          | 4000         | 0          | ніхто не доплачує      |
+      | buyback_price | listed_price | catalog_condition | difference | payer                  |
+      | 3000          | 5000         | new               | 2000       | клієнт доплачує школі  |
+      | 6000          | 4000         | good              | 2000       | школа доплачує клієнту |
+      | 4000          | 4000         | fair              | 0          | ніхто не доплачує      |
 
   # S2
   Scenario: Гітари, яку клієнт бачив у каталозі, вже немає — клієнт відмовляється від іншої
@@ -54,3 +54,5 @@ Feature: Оформити trade-in
     And новий клієнт і його зв'язок з учнем не збережені
     And listed_price нової гітари не змінився, і вона лишилася в каталозі
 ```
+
+*Моделі гітар і ціни — тестові дані прикладів, правил вони не задають.*
