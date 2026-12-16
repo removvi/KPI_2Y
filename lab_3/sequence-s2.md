@@ -20,13 +20,13 @@ sequenceDiagram
     S-->>-P: доступні гітари
     P-->>T: список без "Fender CD-60"
 
-    Note over T,P: Викладач пропонує клієнту іншу гітару зі списку
+    T->>P: selectNewGuitar(guitar) - пропозиція іншої гітари
     alt клієнт відмовився
         T->>P: cancelTradeIn()
         P->>P: clearDeal()
         P-->>T: угоду скасовано
     else клієнт погодився
-        Note over T,GR: Далі як у S1 з вибору нової гітари: selectNewGuitar(), крок 20
+        Note over T,GR: Далі як у S1 після вибору нової гітари
     end
     deactivate P
 ```

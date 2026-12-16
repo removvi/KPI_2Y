@@ -60,15 +60,15 @@ sequenceDiagram
         GR-->>-S: listed_price або не задано
         alt ще в продажу (listed_price задано)
             S->>+CR: saveClientIfNew(client, student)
-            deactivate CR
+            CR-->>-S: клієнта і зв'язок з учнем збережено
             S->>+GR: saveGuitarIfNew(oldGuitar)
-            deactivate GR
+            GR-->>-S: стару гітару збережено
             S->>+BR: saveBuyback(client, oldGuitar, teacher)
-            deactivate BR
+            BR-->>-S: Викуп збережено
             S->>+SR: saveSale(client, newGuitar, buyback)
-            deactivate SR
+            SR-->>-S: Продаж збережено
             S->>+GR: clearListedPrice(newGuitar)
-            deactivate GR
+            GR-->>-S: listed_price очищено
             S->>S: commit()
             S-->>P: угоду збережено
         else вже продано
@@ -81,6 +81,6 @@ sequenceDiagram
     deactivate P
 ```
 
-- **Збереження разом:** усі записи йдуть у рамці `critical` і фіксуються одним `commit()`. Значення полів Викупу й Продажу - за FR-11...FR-15. Виклики `save...` і `clear...` нічого не повертають, тому return-стрілок не мають.
+- **Збереження разом:** усі записи йдуть у рамці `critical` і фіксуються одним `commit()`. Значення полів Викупу й Продажу - за FR-11...FR-15.
 - **Нове відносно ЛР №2:** гілка «вже продано» - перевірка нової гітари в момент підтвердження (spec §4).
 - **Незавершена угода (FR-16, FR-17):** до `confirmTradeIn()` дані є лише в TradeInPage, тому після закриття вкладки або тайм-ауту нічого не збережено.

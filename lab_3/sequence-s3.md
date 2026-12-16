@@ -30,7 +30,7 @@ sequenceDiagram
         P->>P: clearDeal()
         P-->>T: угоду скасовано
     else клієнт згоден
-        Note over T,GR: Далі як у S1 з підтвердження угоди: confirmTradeIn(), крок 26
+        Note over T,GR: Далі як у S1 з підтвердження угоди: confirmTradeIn()
     end
     deactivate P
 ```
