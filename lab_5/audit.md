@@ -25,8 +25,8 @@
 | IBuybackRepository | `findBuybacksByGuitars(guitars)`, `findLastBuybacks(guitars)`, `saveBuyback(client, oldGuitar, teacher)` |
 | ISaleRepository | `findSalesByClient(client)`, `saveSale(client, newGuitar, buyback)` |
 | ITransaction | `commit()`, `rollback()` |
-| IAuthService | Назви немає ні в лабах, ні в spec. За змістом: віддати поточного викладача і його роль |
-| IDatabase, IBackupStorage | Назв немає: читання й запис даних; збереження копії |
+| IAuthService | `getCurrentTeacher()`*, `checkRole(role)`* |
+| IDatabase, IBackupStorage | Назв немає ні в лабах, ні в spec. За змістом: читання й запис даних; збереження копії |
 
 Усі 14 викликів ЛР3 (4 до сервісу, 10 до репозиторіїв) мають місце в таблиці. `validateDeal()` - внутрішній виклик TradeInService, `cancelTradeIn()` і `clearDeal()` не виходять за TradeInPage, тому їх тут немає.
 
@@ -68,7 +68,7 @@
 | Р2 | AuthService потребує облікових записів, а в ER немає ні логіна, ні пароля, ні ролі, ні Адміністратора | Свідомо, spec п. 2, 4; ER не змінено |
 | Р3 | TradeInService і AuthService звертаються до Database повз Data Access, хоча решта йде через репозиторії | Свідомо, spec п. 4 |
 | Р4 | `listed_price` і зв'язок Викладач - Викуп, на яких тримаються IGuitarRepository та `saveBuyback()`, описані у spec ЛР2 п. 4, але в `er.md` ЛР1 їх немає | Відкрито: модель даних розкидана по двох лабах |
-| Р5 | Пошук клієнта й оцінка гітари в ЛР2 - спільні UC (include) для trade-in, викупу й продажу. На діаграмі пошук надає TradeInService, тож DealsModule мусить повторити цю логіку | Відкрито: у spec не описано |
+| Р5 | Пошук клієнта й оцінка гітари в ЛР2 - спільні UC (include) для trade-in, викупу й продажу. На діаграмі пошук надає TradeInService, тож DealsModule мусить повторити цю логіку | Свідомо, spec п. 4: окремого ClientService немає, щоб лишитися ближче до ЛР3 |
 | Р6 | LearningModule веде до Data Access, але репозиторіїв для Навчання, Уроку, Викладача, Інструмента там немає | Свідомо, spec п. 3, 8; є примітка |
-| Р7 | З NFR-11 видно лише місце копій. Хто запускає їх щодня, зберігає 30 днів і відновлює за 4 год, діаграма не показує | Відкрито: за рішенням Фази 1 копії робить сама СУБД, але у spec цього немає |
-| Р8 | Роль (FR-01) перевіряє лише TradeInController. ITradeInService сам її не перевіряє, тому виклик повз контролер був би незахищений | Наслідок рішення у Фазі 1, у spec не описано |
+| Р7 | NFR-11 задає щоденні копії, зберігання 30 днів і відновлення за 4 год, а на діаграмі видно лише місце копій | Свідомо, spec п. 5: копії робить сама СУБД; строки записано там, на діаграмі їх немає |
+| Р8 | Роль (FR-01) перевіряє лише TradeInController, сам ITradeInService її не перевіряє | Свідомо, spec п. 3: сервіс викликається тільки через контролер |
