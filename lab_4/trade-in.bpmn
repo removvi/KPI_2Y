@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_TradeIn" targetNamespace="http://music-school/trade-in">
+  <message id="Msg_Offer" name="Пропозиція з розрахунком" />
+  <message id="Msg_Yes" name="Згода" />
+  <message id="Msg_No" name="Відмова" />
+  <message id="Msg_Done" name="Trade-in оформлено" />
+  <message id="Msg_Sold" name="Гітару вже продано" />
+  <collaboration id="Collab">
+    <participant id="Client" name="Клієнт" />
+    <participant id="School" name="Школа" processRef="TradeIn" />
+    <messageFlow id="MF_Offer" name="Пропозиція з розрахунком" sourceRef="Offer" targetRef="Client" />
+    <messageFlow id="MF_No" name="Відмова" sourceRef="Client" targetRef="No" />
+    <messageFlow id="MF_Yes" name="Згода" sourceRef="Client" targetRef="Yes" />
+    <messageFlow id="MF_Sold" name="Гітару вже продано" sourceRef="EndSold" targetRef="Client" />
+    <messageFlow id="MF_Done" name="Trade-in оформлено" sourceRef="EndDone" targetRef="Client" />
+  </collaboration>
+  <process id="TradeIn" name="Оформити trade-in" isExecutable="false">
+    <laneSet id="Lanes">
+      <lane id="Lane_T" name="Викладач гітари">
+        <flowNodeRef>Start</flowNodeRef>
+        <flowNodeRef>FindClient</flowNodeRef>
+        <flowNodeRef>Fork</flowNodeRef>
+        <flowNodeRef>EvalOld</flowNodeRef>
+        <flowNodeRef>Wanted</flowNodeRef>
+        <flowNodeRef>PickWanted</flowNodeRef>
+        <flowNodeRef>PickOther</flowNodeRef>
+        <flowNodeRef>Merge</flowNodeRef>
+        <flowNodeRef>Join</flowNodeRef>
+        <flowNodeRef>Offer</flowNodeRef>
+        <flowNodeRef>Reply</flowNodeRef>
+        <flowNodeRef>Yes</flowNodeRef>
+        <flowNodeRef>No</flowNodeRef>
+        <flowNodeRef>Timer</flowNodeRef>
+        <flowNodeRef>CancelDeal</flowNodeRef>
+        <flowNodeRef>EndCancelled</flowNodeRef>
+        <flowNodeRef>Confirm</flowNodeRef>
+        <flowNodeRef>EndSold</flowNodeRef>
+        <flowNodeRef>EndDone</flowNodeRef>
+      </lane>
+      <lane id="Lane_S" name="Система">
+        <flowNodeRef>ShowList</flowNodeRef>
+        <flowNodeRef>Calc</flowNodeRef>
+        <flowNodeRef>Tx</flowNodeRef>
+        <flowNodeRef>Sold</flowNodeRef>
+      </lane>
+    </laneSet>
+    <startEvent id="Start" name="Домовленість про trade-in є">
+      <outgoing>F_Start_FindClient</outgoing>
+    </startEvent>
+    <userTask id="FindClient" name="Знайти або зареєструвати клієнта">
+      <incoming>F_Start_FindClient</incoming>
+      <outgoing>F_FindClient_Fork</outgoing>
+    </userTask>
+    <parallelGateway id="Fork">
+      <incoming>F_FindClient_Fork</incoming>
+      <outgoing>F_Fork_EvalOld</outgoing>
+      <outgoing>F_Fork_ShowList</outgoing>
+    </parallelGateway>
+    <userTask id="EvalOld" name="Внести й оцінити стару гітару">
+      <incoming>F_Fork_EvalOld</incoming>
+      <outgoing>F_EvalOld_Join</outgoing>
+    </userTask>
+    <serviceTask id="ShowList" name="Показати доступні гітари">
+      <incoming>F_Fork_ShowList</incoming>
+      <outgoing>F_ShowList_Wanted</outgoing>
+    </serviceTask>
+    <exclusiveGateway id="Wanted" name="Бажана гітара є у списку?">
+      <incoming>F_ShowList_Wanted</incoming>
+      <outgoing>F_Wanted_PickWanted</outgoing>
+      <outgoing>F_Wanted_PickOther</outgoing>
+    </exclusiveGateway>
+    <userTask id="PickWanted" name="Вибрати бажану гітару">
+      <incoming>F_Wanted_PickWanted</incoming>
+      <outgoing>F_PickWanted_Merge</outgoing>
+    </userTask>
+    <userTask id="PickOther" name="Вибрати іншу гітару з каталогу">
+      <incoming>F_Wanted_PickOther</incoming>
+      <outgoing>F_PickOther_Merge</outgoing>
+    </userTask>
+    <exclusiveGateway id="Merge">
+      <incoming>F_PickWanted_Merge</incoming>
+      <incoming>F_PickOther_Merge</incoming>
+      <outgoing>F_Merge_Join</outgoing>
+    </exclusiveGateway>
+    <parallelGateway id="Join">
+      <incoming>F_Merge_Join</incoming>
+      <incoming>F_EvalOld_Join</incoming>
+      <outgoing>F_Join_Calc</outgoing>
+    </parallelGateway>
+    <serviceTask id="Calc" name="Розрахувати різницю і хто доплачує">
+      <incoming>F_Join_Calc</incoming>
+      <outgoing>F_Calc_Offer</outgoing>
+    </serviceTask>
+    <sendTask id="Offer" name="Озвучити пропозицію з розрахунком" messageRef="Msg_Offer">
+      <incoming>F_Calc_Offer</incoming>
+      <outgoing>F_Offer_Reply</outgoing>
+    </sendTask>
+    <eventBasedGateway id="Reply" name="Відповідь клієнта">
+      <incoming>F_Offer_Reply</incoming>
+      <outgoing>F_Reply_Yes</outgoing>
+      <outgoing>F_Reply_No</outgoing>
+      <outgoing>F_Reply_Timer</outgoing>
+    </eventBasedGateway>
+    <intermediateCatchEvent id="Yes" name="Згода">
+      <incoming>F_Reply_Yes</incoming>
+      <outgoing>F_Yes_Confirm</outgoing>
+      <messageEventDefinition id="Yes_def" messageRef="Msg_Yes" />
+    </intermediateCatchEvent>
+    <intermediateCatchEvent id="No" name="Відмова">
+      <incoming>F_Reply_No</incoming>
+      <outgoing>F_No_CancelDeal</outgoing>
+      <messageEventDefinition id="No_def" messageRef="Msg_No" />
+    </intermediateCatchEvent>
+    <intermediateCatchEvent id="Timer" name="30 хв без дій">
+      <incoming>F_Reply_Timer</incoming>
+      <outgoing>F_Timer_EndCancelled</outgoing>
+      <timerEventDefinition id="Timer_def">
+        <timeDuration xsi:type="tFormalExpression">PT30M</timeDuration>
+      </timerEventDefinition>
+    </intermediateCatchEvent>
+    <userTask id="CancelDeal" name="Скасувати угоду">
+      <incoming>F_No_CancelDeal</incoming>
+      <outgoing>F_CancelDeal_EndCancelled</outgoing>
+    </userTask>
+    <endEvent id="EndCancelled" name="Угоду скасовано">
+      <incoming>F_CancelDeal_EndCancelled</incoming>
+      <incoming>F_Timer_EndCancelled</incoming>
+    </endEvent>
+    <userTask id="Confirm" name="Підтвердити угоду">
+      <incoming>F_Yes_Confirm</incoming>
+      <outgoing>F_Confirm_Tx</outgoing>
+    </userTask>
+    <transaction id="Tx" name="Підтвердження угоди (транзакція)">
+      <incoming>F_Confirm_Tx</incoming>
+      <outgoing>F_Tx_EndDone</outgoing>
+      <startEvent id="TxStart">
+        <outgoing>F_TxStart_Check</outgoing>
+      </startEvent>
+      <serviceTask id="Check" name="Перевірити, чи гітара ще в продажу">
+        <incoming>F_TxStart_Check</incoming>
+        <outgoing>F_Check_OnSale</outgoing>
+      </serviceTask>
+      <exclusiveGateway id="OnSale" name="Ще в продажу?">
+        <incoming>F_Check_OnSale</incoming>
+        <outgoing>F_OnSale_Save</outgoing>
+        <outgoing>F_OnSale_TxCancel</outgoing>
+      </exclusiveGateway>
+      <serviceTask id="Save" name="Зберегти угоду">
+        <incoming>F_OnSale_Save</incoming>
+        <outgoing>F_Save_TxEnd</outgoing>
+      </serviceTask>
+      <endEvent id="TxEnd">
+        <incoming>F_Save_TxEnd</incoming>
+      </endEvent>
+      <endEvent id="TxCancel" name="Скасувати транзакцію">
+        <incoming>F_OnSale_TxCancel</incoming>
+        <cancelEventDefinition id="TxCancel_def" />
+      </endEvent>
+      <sequenceFlow id="F_TxStart_Check" sourceRef="TxStart" targetRef="Check" />
+      <sequenceFlow id="F_Check_OnSale" sourceRef="Check" targetRef="OnSale" />
+      <sequenceFlow id="F_OnSale_Save" name="ще в продажу" sourceRef="OnSale" targetRef="Save" />
+      <sequenceFlow id="F_OnSale_TxCancel" name="вже продано" sourceRef="OnSale" targetRef="TxCancel" />
+      <sequenceFlow id="F_Save_TxEnd" sourceRef="Save" targetRef="TxEnd" />
+    </transaction>
+    <boundaryEvent id="Sold" attachedToRef="Tx">
+      <outgoing>F_Sold_EndSold</outgoing>
+      <cancelEventDefinition id="Sold_def" />
+    </boundaryEvent>
+    <endEvent id="EndSold" name="Гітару вже продано">
+      <incoming>F_Sold_EndSold</incoming>
+      <messageEventDefinition id="EndSold_def" messageRef="Msg_Sold" />
+    </endEvent>
+    <endEvent id="EndDone" name="Trade-in оформлено">
+      <incoming>F_Tx_EndDone</incoming>
+      <messageEventDefinition id="EndDone_def" messageRef="Msg_Done" />
+    </endEvent>
+    <sequenceFlow id="F_Start_FindClient" sourceRef="Start" targetRef="FindClient" />
+    <sequenceFlow id="F_FindClient_Fork" sourceRef="FindClient" targetRef="Fork" />
+    <sequenceFlow id="F_Fork_EvalOld" sourceRef="Fork" targetRef="EvalOld" />
+    <sequenceFlow id="F_Fork_ShowList" sourceRef="Fork" targetRef="ShowList" />
+    <sequenceFlow id="F_ShowList_Wanted" sourceRef="ShowList" targetRef="Wanted" />
+    <sequenceFlow id="F_Wanted_PickWanted" name="є" sourceRef="Wanted" targetRef="PickWanted" />
+    <sequenceFlow id="F_Wanted_PickOther" name="немає" sourceRef="Wanted" targetRef="PickOther" />
+    <sequenceFlow id="F_PickWanted_Merge" sourceRef="PickWanted" targetRef="Merge" />
+    <sequenceFlow id="F_PickOther_Merge" sourceRef="PickOther" targetRef="Merge" />
+    <sequenceFlow id="F_Merge_Join" sourceRef="Merge" targetRef="Join" />
+    <sequenceFlow id="F_EvalOld_Join" sourceRef="EvalOld" targetRef="Join" />
+    <sequenceFlow id="F_Join_Calc" sourceRef="Join" targetRef="Calc" />
+    <sequenceFlow id="F_Calc_Offer" sourceRef="Calc" targetRef="Offer" />
+    <sequenceFlow id="F_Offer_Reply" sourceRef="Offer" targetRef="Reply" />
+    <sequenceFlow id="F_Reply_Yes" sourceRef="Reply" targetRef="Yes" />
+    <sequenceFlow id="F_Reply_No" sourceRef="Reply" targetRef="No" />
+    <sequenceFlow id="F_Reply_Timer" sourceRef="Reply" targetRef="Timer" />
+    <sequenceFlow id="F_No_CancelDeal" sourceRef="No" targetRef="CancelDeal" />
+    <sequenceFlow id="F_CancelDeal_EndCancelled" sourceRef="CancelDeal" targetRef="EndCancelled" />
+    <sequenceFlow id="F_Timer_EndCancelled" sourceRef="Timer" targetRef="EndCancelled" />
+    <sequenceFlow id="F_Yes_Confirm" sourceRef="Yes" targetRef="Confirm" />
+    <sequenceFlow id="F_Confirm_Tx" sourceRef="Confirm" targetRef="Tx" />
+    <sequenceFlow id="F_Tx_EndDone" sourceRef="Tx" targetRef="EndDone" />
+    <sequenceFlow id="F_Sold_EndSold" sourceRef="Sold" targetRef="EndSold" />
+  </process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collab">
+      <bpmndi:BPMNShape id="Client_di" bpmnElement="Client" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="2120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="School_di" bpmnElement="School" isHorizontal="true">
+        <dc:Bounds x="160" y="180" width="2120" height="700" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_T_di" bpmnElement="Lane_T" isHorizontal="true">
+        <dc:Bounds x="190" y="180" width="2090" height="430" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_S_di" bpmnElement="Lane_S" isHorizontal="true">
+        <dc:Bounds x="190" y="610" width="2090" height="270" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="214" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="190" y="248" width="85" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FindClient_di" bpmnElement="FindClient">
+        <dc:Bounds x="280" y="250" width="100" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fork_di" bpmnElement="Fork">
+        <dc:Bounds x="405" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvalOld_di" bpmnElement="EvalOld">
+        <dc:Bounds x="630" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ShowList_di" bpmnElement="ShowList">
+        <dc:Bounds x="480" y="700" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wanted_di" bpmnElement="Wanted" isMarkerVisible="true">
+        <dc:Bounds x="605" y="505" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="515" y="517" width="85" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PickWanted_di" bpmnElement="PickWanted">
+        <dc:Bounds x="725" y="380" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PickOther_di" bpmnElement="PickOther">
+        <dc:Bounds x="725" y="480" width="100" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true">
+        <dc:Bounds x="845" y="505" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join">
+        <dc:Bounds x="905" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Calc_di" bpmnElement="Calc">
+        <dc:Bounds x="960" y="690" width="100" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Offer_di" bpmnElement="Offer">
+        <dc:Bounds x="1110" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reply_di" bpmnElement="Reply">
+        <dc:Bounds x="1435" y="455" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1383" y="428" width="66" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Yes_di" bpmnElement="Yes">
+        <dc:Bounds x="1542" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1543" y="503" width="34" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="No_di" bpmnElement="No">
+        <dc:Bounds x="1442" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1484" y="293" width="50" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_di" bpmnElement="Timer">
+        <dc:Bounds x="1342" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1325" y="503" width="70" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CancelDeal_di" bpmnElement="CancelDeal">
+        <dc:Bounds x="1310" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndCancelled_di" bpmnElement="EndCancelled">
+        <dc:Bounds x="1242" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1215" y="253" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirm_di" bpmnElement="Confirm">
+        <dc:Bounds x="1610" y="440" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tx_di" bpmnElement="Tx" isExpanded="true">
+        <dc:Bounds x="1590.5" y="640" width="535" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TxStart_di" bpmnElement="TxStart">
+        <dc:Bounds x="1612" y="722" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check">
+        <dc:Bounds x="1675" y="690" width="100" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OnSale_di" bpmnElement="OnSale" isMarkerVisible="true">
+        <dc:Bounds x="1800" y="715" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1785" y="696" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Save_di" bpmnElement="Save">
+        <dc:Bounds x="1935" y="700" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TxEnd_di" bpmnElement="TxEnd">
+        <dc:Bounds x="2067" y="722" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TxCancel_di" bpmnElement="TxCancel">
+        <dc:Bounds x="1807" y="810" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1848" y="815" width="85" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sold_di" bpmnElement="Sold">
+        <dc:Bounds x="2022" y="622" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndSold_di" bpmnElement="EndSold">
+        <dc:Bounds x="2022" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2062" y="467" width="75" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndDone_di" bpmnElement="EndDone">
+        <dc:Bounds x="2162" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2202" y="467" width="65" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Start_FindClient_di" bpmnElement="F_Start_FindClient">
+        <di:waypoint x="250" y="300" />
+        <di:waypoint x="280" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_FindClient_Fork_di" bpmnElement="F_FindClient_Fork">
+        <di:waypoint x="380" y="300" />
+        <di:waypoint x="405" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fork_EvalOld_di" bpmnElement="F_Fork_EvalOld">
+        <di:waypoint x="455" y="300" />
+        <di:waypoint x="630" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fork_ShowList_di" bpmnElement="F_Fork_ShowList">
+        <di:waypoint x="430" y="325" />
+        <di:waypoint x="430" y="740" />
+        <di:waypoint x="480" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ShowList_Wanted_di" bpmnElement="F_ShowList_Wanted">
+        <di:waypoint x="580" y="740" />
+        <di:waypoint x="630" y="740" />
+        <di:waypoint x="630" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Wanted_PickWanted_di" bpmnElement="F_Wanted_PickWanted">
+        <di:waypoint x="630" y="505" />
+        <di:waypoint x="630" y="420" />
+        <di:waypoint x="725" y="420" />
+        <bpmndi:BPMNLabel><dc:Bounds x="640" y="400" width="12" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Wanted_PickOther_di" bpmnElement="F_Wanted_PickOther">
+        <di:waypoint x="655" y="530" />
+        <di:waypoint x="725" y="530" />
+        <bpmndi:BPMNLabel><dc:Bounds x="672" y="512" width="34" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_PickWanted_Merge_di" bpmnElement="F_PickWanted_Merge">
+        <di:waypoint x="825" y="420" />
+        <di:waypoint x="870" y="420" />
+        <di:waypoint x="870" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_PickOther_Merge_di" bpmnElement="F_PickOther_Merge">
+        <di:waypoint x="825" y="530" />
+        <di:waypoint x="845" y="530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Merge_Join_di" bpmnElement="F_Merge_Join">
+        <di:waypoint x="895" y="530" />
+        <di:waypoint x="930" y="530" />
+        <di:waypoint x="930" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_EvalOld_Join_di" bpmnElement="F_EvalOld_Join">
+        <di:waypoint x="730" y="300" />
+        <di:waypoint x="905" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Join_Calc_di" bpmnElement="F_Join_Calc">
+        <di:waypoint x="955" y="300" />
+        <di:waypoint x="1010" y="300" />
+        <di:waypoint x="1010" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Calc_Offer_di" bpmnElement="F_Calc_Offer">
+        <di:waypoint x="1060" y="740" />
+        <di:waypoint x="1085" y="740" />
+        <di:waypoint x="1085" y="300" />
+        <di:waypoint x="1110" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Offer_Reply_di" bpmnElement="F_Offer_Reply">
+        <di:waypoint x="1160" y="340" />
+        <di:waypoint x="1160" y="570" />
+        <di:waypoint x="1460" y="570" />
+        <di:waypoint x="1460" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Reply_Yes_di" bpmnElement="F_Reply_Yes">
+        <di:waypoint x="1485" y="480" />
+        <di:waypoint x="1542" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Reply_No_di" bpmnElement="F_Reply_No">
+        <di:waypoint x="1460" y="455" />
+        <di:waypoint x="1460" y="318" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Reply_Timer_di" bpmnElement="F_Reply_Timer">
+        <di:waypoint x="1435" y="480" />
+        <di:waypoint x="1378" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_No_CancelDeal_di" bpmnElement="F_No_CancelDeal">
+        <di:waypoint x="1442" y="300" />
+        <di:waypoint x="1410" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_CancelDeal_EndCancelled_di" bpmnElement="F_CancelDeal_EndCancelled">
+        <di:waypoint x="1310" y="300" />
+        <di:waypoint x="1278" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Timer_EndCancelled_di" bpmnElement="F_Timer_EndCancelled">
+        <di:waypoint x="1342" y="480" />
+        <di:waypoint x="1260" y="480" />
+        <di:waypoint x="1260" y="318" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Yes_Confirm_di" bpmnElement="F_Yes_Confirm">
+        <di:waypoint x="1578" y="480" />
+        <di:waypoint x="1610" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Confirm_Tx_di" bpmnElement="F_Confirm_Tx">
+        <di:waypoint x="1660" y="520" />
+        <di:waypoint x="1660" y="640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Tx_EndDone_di" bpmnElement="F_Tx_EndDone">
+        <di:waypoint x="2125.5" y="740" />
+        <di:waypoint x="2180" y="740" />
+        <di:waypoint x="2180" y="498" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Sold_EndSold_di" bpmnElement="F_Sold_EndSold">
+        <di:waypoint x="2040" y="622" />
+        <di:waypoint x="2040" y="498" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_TxStart_Check_di" bpmnElement="F_TxStart_Check">
+        <di:waypoint x="1648" y="740" />
+        <di:waypoint x="1675" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Check_OnSale_di" bpmnElement="F_Check_OnSale">
+        <di:waypoint x="1775" y="740" />
+        <di:waypoint x="1800" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OnSale_Save_di" bpmnElement="F_OnSale_Save">
+        <di:waypoint x="1850" y="740" />
+        <di:waypoint x="1935" y="740" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1855" y="718" width="76" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OnSale_TxCancel_di" bpmnElement="F_OnSale_TxCancel">
+        <di:waypoint x="1825" y="765" />
+        <di:waypoint x="1825" y="810" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1833" y="779" width="70" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Save_TxEnd_di" bpmnElement="F_Save_TxEnd">
+        <di:waypoint x="2035" y="740" />
+        <di:waypoint x="2067" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Offer_di" bpmnElement="MF_Offer">
+        <di:waypoint x="1160" y="260" />
+        <di:waypoint x="1160" y="120" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1168" y="140" width="85" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_No_di" bpmnElement="MF_No">
+        <di:waypoint x="1460" y="120" />
+        <di:waypoint x="1460" y="282" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1468" y="147" width="48" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Yes_di" bpmnElement="MF_Yes">
+        <di:waypoint x="1560" y="120" />
+        <di:waypoint x="1560" y="462" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1568" y="147" width="34" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Sold_di" bpmnElement="MF_Sold">
+        <di:waypoint x="2040" y="462" />
+        <di:waypoint x="2040" y="120" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2048" y="140" width="75" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Done_di" bpmnElement="MF_Done">
+        <di:waypoint x="2180" y="462" />
+        <di:waypoint x="2180" y="120" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2188" y="140" width="65" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
