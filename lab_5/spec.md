@@ -29,7 +29,7 @@
 | IDatabase | Database | 4 репозиторії, AuthService |
 | IBackupStorage | BackupStorage | Database |
 
-ITradeInController і ITradeInService мають однакові операції: getClientGuitars, getAvailableGuitars, calculateDifference, findClientByPhone (повертає клієнта і учня з тим самим phone) і confirmTradeIn - крім teacher: у контролері confirmTradeIn(deal), у сервісі confirmTradeIn(deal, teacher). Викладача контролер бере в AuthService (поточний вхід), тож браузер його не передає і підмінити не може (FR-12). Згорнуті блоки - однією стрілкою кожен до пакета Data Access; примітка: їхні репозиторії не деталізовано. Операції всіх інтерфейсів - таблицею в audit.md.
+ITradeInController і ITradeInService мають однакові операції: getClientGuitars, getAvailableGuitars, calculateDifference, findClientByPhone (повертає клієнта і учня з тим самим phone) і confirmTradeIn - крім teacher: у контролері confirmTradeIn(deal), у сервісі confirmTradeIn(deal, teacher). Викладача контролер бере в AuthService (поточний вхід), тож браузер його не передає і підмінити не може (FR-12). Згорнуті блоки - однією стрілкою кожен до пакета Data Access; примітка: їхні репозиторії не деталізовано. Операції всіх інтерфейсів - таблицею в audit.md. IAuthService: getCurrentTeacher(), checkRole(role). Роль перевіряє лише TradeInController (FR-01); TradeInService довіряє контролеру, бо викликається тільки через нього.
 
 ## 4. Свідомі відхилення від ЛР3
 - TradeInController - API-шар, якого в ЛР3 немає;
