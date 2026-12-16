@@ -37,7 +37,7 @@ ITradeInController і ITradeInService мають однакові операці
 - findClientByPhone(), findStudentByPhone() у ClientRepository - пошук клієнта і збіг phone з учнем (ЛР2);
 - TradeInService -> ITransaction напряму, бо одна транзакція охоплює чотири репозиторії (FR-10);
 - AuthService -> IDatabase напряму, бо облікових записів немає в ER, тому окремого репозиторію для них немає;
-- confirmTradeIn(deal) з ЛР3 у сервісі стає confirmTradeIn(deal, teacher): викладача додає контролер.
+- confirmTradeIn(deal) з ЛР3 у сервісі стає confirmTradeIn(deal, teacher): викладача додає контролер;
 - окремого ClientService немає, хоча пошук клієнта і оцінка гітари в ЛР2 спільні для трьох угод: DealsModule згорнутий, а для trade-in лишаюсь ближче до ЛР3.
 
 ## 5. Межа системи і інтеграції
